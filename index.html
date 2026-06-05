@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.5"
+    />
+    <title>Data Communication</title>
+    <script>
+      (function () {
+        document.addEventListener("contextmenu", (e) => e.preventDefault());
+        document.addEventListener("keydown", function (e) {
+          const blocked = [
+            "F12",
+            "F1",
+            "F5",
+            "F6",
+            "F7",
+            "F8",
+            "F9",
+            "F10",
+            "F11",
+          ];
+          if (blocked.includes(e.key)) {
+            e.preventDefault();
+            return false;
+          }
+          if (
+            (e.ctrlKey || e.metaKey) &&
+            e.shiftKey &&
+            [
+              "I",
+              "i",
+              "J",
+              "j",
+              "C",
+              "c",
+              "K",
+              "k",
+              "R",
+              "r",
+              "E",
+              "e",
+            ].includes(e.key)
+          ) {
+            e.preventDefault();
+            return false;
+          }
+          if (
+            (e.ctrlKey || e.metaKey) &&
+            ["U", "u", "S", "s", "P", "p", "H", "h"].includes(e.key)
+          ) {
+            e.preventDefault();
+            return false;
+          }
+        });
+        document.addEventListener("dragstart", (e) => e.preventDefault());
+        console.log("Security: Source code inspection disabled.");
+      })();
+    </script>
+
+    <style>
+      :root {
+        --primary: #108dbec5;
+        --primary-dark: #3ad5ed;
+        --primary-light: #8bd5fa;
+        --secondary: #28b3d9;
+        --accent: #31848f;
+        --accent2: #2182b6;
+        --dark: #0f172a;
+        --darker: #020617;
+        --card-bg: #000000c3;
+        --light: #f1f5f9;
+        --gray: #426392;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --code-bg: #1e1e2e;
+        --code-border: #3ad5ed;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      body {
+        background: linear-gradient(
+          135deg,
+          var(--darker) 0%,
+          var(--dark) 50%,
+          var(--card-bg) 100%
+        );
+        color: var(--light);
+        line-height: 1.5;
+        padding: 15px;
+        min-height: 100vh;
+        overscroll-behavior-x: none;
+      }
+      .bismillah {
+        text-align: center;
+        margin-bottom: 15px;
+        padding: 15px;
+        background: linear-gradient(
+          135deg,
+          rgba(12, 66, 100, 0) 0%,
+          rgba(19, 64, 119, 0) 100%
+        );
+        border-radius: 12px;
+        border: 1px solid rgba(92, 177, 246, 0.3);
+        color: var(--primary-light);
+        font-size: 1rem;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+      }
+      .container {
+        max-width: 100%;
+        margin: 0 auto;
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(92, 187, 246, 0.2);
+        position: relative;
+        overflow: hidden;
+      }
+      .container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--primary),
+          var(--secondary),
+          var(--accent),
+          var(--accent2)
+        );
+      }
+      header {
+        text-align: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+      }
+      h1 {
+        color: var(--light);
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+        font-weight: 700;
+      }
+      .subtitle {
+        color: var(--primary-light);
+        font-size: 0.9rem;
+      }
+      .model-selector-container {
+        margin: 0 auto 20px;
+        width: 100%;
+      }
+      .model-selector {
+        background: rgba(71, 85, 105, 0.3);
+        border-radius: 10px;
+        padding: 5px;
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .model-btn {
+        padding: 8px 5px;
+        background: transparent;
+        border-radius: 6px;
+        cursor: pointer;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.7rem;
+        transition: all 0.3s ease;
+        border: none;
+        color: var(--primary-light);
+        flex: 1;
+        min-width: 70px;
+      }
+      .model-btn:hover {
+        background: rgba(92, 141, 246, 0.15);
+      }
+      .model-btn.active {
+        background: rgba(92, 133, 246, 0.4);
+        color: var(--light);
+        box-shadow: 0 2px 4px rgba(92, 151, 246, 0.3);
+      }
+      .quiz-info {
+        display: flex;
+        justify-content: space-between;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+      .auto-check-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 15px;
+        padding: 10px;
+        background: rgba(16, 120, 185, 0.15);
+        border-radius: 8px;
+        border: 1px solid rgba(16, 114, 185, 0.3);
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+      }
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: var(--gray);
+        transition: 0.4s;
+        border-radius: 24px;
+      }
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 16px;
+        width: 16px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+      input:checked + .slider {
+        background-color: var(--success);
+      }
+      input:checked + .slider:before {
+        transform: translateX(26px);
+      }
+      .progress-indicator {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+      }
+      .progress-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #393939;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .progress-dot.current {
+        background: var(--primary);
+        transform: scale(1.2);
+      }
+      .progress-dot.answered {
+        background: var(--primary-light);
+      }
+      .progress-dot.checked.correct-answer {
+        background: var(--success);
+      }
+      .progress-dot.checked.wrong-answer {
+        background: var(--danger);
+      }
+      .question-container {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: rgba(30, 41, 59, 0.7);
+        border-radius: 10px;
+        border-left: 3px solid var(--primary);
+        transition: all 0.3s ease;
+      }
+      .question-container.correct {
+        border-left-color: var(--success);
+        background: rgba(16, 185, 129, 0.05);
+      }
+      .question-container.incorrect {
+        border-left-color: var(--danger);
+        background: rgba(239, 68, 68, 0.05);
+      }
+      .question-number {
+        color: var(--primary-light);
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+      }
+      .copy-btn {
+        background: rgba(59, 130, 246, 0.15);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        border-radius: 4px;
+        padding: 2px 6px;
+        font-size: 0.6rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        margin-left: auto !important;
+        margin-right: 0 !important;
+        width: auto !important;
+        max-width: 55px;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .copy-btn:hover {
+        background: rgba(59, 130, 246, 0.25);
+        border-color: rgba(59, 130, 246, 0.5);
+        color: #bfdbfe;
+      }
+      .copy-btn.copied {
+        background: rgba(16, 185, 129, 0.2);
+        border-color: rgba(16, 185, 129, 0.4);
+        color: #6ee7b7;
+      }
+      .question-text {
+        margin-bottom: 15px;
+        font-size: 1rem;
+        color: var(--light);
+        font-weight: 500;
+        white-space: pre-wrap;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .option {
+        padding: 12px 12px;
+        background: rgba(71, 85, 105, 0.7);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(139, 92, 246, 0.2);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .option:hover {
+        background: rgba(92, 141, 246, 0.15);
+        border-color: rgba(92, 179, 246, 0.4);
+      }
+      .option.selected {
+        background: rgba(92, 133, 246, 0.25);
+        border-color: var(--primary);
+      }
+      .option.correct {
+        background: rgba(16, 185, 129, 0.25);
+        border-color: var(--success);
+      }
+      .option.incorrect {
+        background: rgba(239, 68, 68, 0.25);
+        border-color: var(--danger);
+      }
+      .option-number {
+        background: var(--gray);
+        color: var(--light);
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .option.selected .option-number {
+        background: var(--primary);
+      }
+      .option.correct .option-number {
+        background: var(--success);
+      }
+      .option.incorrect .option-number {
+        background: var(--danger);
+      }
+      .option-text {
+        flex: 1;
+      }
+      .check-answer-btn {
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: var(--accent2);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        font-size: 0.9rem;
+        width: 100%;
+      }
+      .check-answer-btn:hover:not(:disabled) {
+        background: #1a569e;
+        transform: translateY(-1px);
+      }
+      .check-answer-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .feedback-container {
+        margin-top: 15px;
+        padding: 12px;
+        border-radius: 8px;
+        animation: fadeIn 0.3s ease;
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .feedback-correct {
+        background: rgba(16, 185, 129, 0.15);
+        border-left: 3px solid var(--success);
+      }
+      .feedback-incorrect {
+        background: rgba(239, 68, 68, 0.15);
+        border-left: 3px solid var(--danger);
+      }
+      .feedback-pdf-id {
+        font-size: 0.7rem;
+        color: #888;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .button-row {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+      }
+      button {
+        padding: 12px 10px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        font-size: 0.9rem;
+        flex: 1;
+      }
+      #prev-btn {
+        background: var(--gray);
+        color: var(--light);
+      }
+      #prev-btn:hover:not(:disabled) {
+        background: #4b5563;
+      }
+      #next-btn {
+        background: var(--primary);
+        color: white;
+      }
+      #next-btn:hover:not(:disabled) {
+        background: var(--primary-light);
+      }
+      #submit-btn {
+        background: var(--success);
+        color: white;
+        width: 100%;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .keyboard-hint {
+        text-align: center;
+        margin-top: 15px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.7rem;
+        padding: 8px;
+        background: rgba(0, 159, 255, 0.1);
+        border-radius: 8px;
+      }
+      .keyboard-hint span {
+        display: inline-block;
+        margin: 0 5px;
+        padding: 2px 8px;
+        background: rgba(0, 177, 255, 0.2);
+        border-radius: 4px;
+        font-weight: 600;
+      }
+      .results {
+        display: none;
+        margin-top: 20px;
+        padding: 20px;
+        background: rgba(30, 41, 59, 0.7);
+        border-radius: 12px;
+        border-left: 3px solid var(--primary);
+      }
+      .results h2 {
+        text-align: center;
+        margin-bottom: 15px;
+        font-size: 1.3rem;
+      }
+      .score {
+        font-size: 1.2rem;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: 700;
+        padding: 12px;
+        background: rgba(139, 92, 246, 0.1);
+        border-radius: 8px;
+      }
+      .incorrect-answers {
+        margin-top: 15px;
+      }
+      .incorrect-item {
+        margin-bottom: 15px;
+        padding: 12px;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 8px;
+        border-left: 3px solid var(--danger);
+      }
+      .question-review {
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .your-answer {
+        color: var(--danger);
+        font-size: 0.85rem;
+      }
+      .correct-answer {
+        color: var(--success);
+        font-size: 0.85rem;
+      }
+      .restart-btn {
+        background: var(--primary);
+        color: white;
+        display: block;
+        margin: 20px auto 0;
+        padding: 12px 20px;
+        width: 100%;
+        max-width: 200px;
+        font-weight: 600;
+      }
+      .code-box,
+      .diff-box {
+        background: var(--code-bg);
+        padding: 12px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: monospace;
+        font-size: 0.85rem;
+        margin-top: 10px;
+        border: 1px solid var(--code-border);
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.5;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        touch-action: pan-x;
+      }
+      @media (max-width: 768px) {
+        .model-btn {
+          font-size: 0.6rem;
+          padding: 6px 3px;
+        }
+        .option {
+          padding: 10px;
+        }
+        .option-number {
+          width: 26px;
+          height: 26px;
+          font-size: 0.8rem;
+        }
+        .options {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 480px) {
+        body {
+          padding: 10px;
+        }
+        .container {
+          padding: 15px;
+        }
+        .quiz-info {
+          flex-direction: column;
+          gap: 8px;
+          text-align: center;
+        }
+      }
+      @media (pointer: coarse) {
+        .keyboard-hint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bismillah">
+      إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ ۚ يَا أَيُّهَا
+      الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا
+    </div>
+    <div class="container">
+      <header>
+        <h1>🤖 Data Communication </h1>
+        <div class="subtitle">Prepared by: Mohamed Ahmed Ezzat</div>
+      </header>
+      <div class="model-selector-container">
+        <div class="model-selector">
+          <div class="model-btn" data-model="qbank1">📘 QBank Part 1 (50)</div>
+          <div class="model-btn" data-model="qbank2">📕 QBank Part 2 (50)</div>
+          <div class="model-btn" data-model="dcbank">📗 DC Bank (30)</div>
+          <div class="model-btn" data-model="qsexam">📝 Qs Exam</div>
+          <div class="model-btn active" data-model="all">📚 All Chapters</div>
+        </div>
+      </div>
+      <div class="quiz-info">
+        <div>📋 Total: <span id="total-questions">0</span></div>
+        <div>📍 Current: <span id="current-question">1</span></div>
+      </div>
+      <div class="auto-check-toggle">
+        <span>⚡ Auto Check Answer:</span
+        ><label class="toggle-switch"
+          ><input type="checkbox" id="auto-check-toggle" /><span
+            class="slider"
+          ></span></label
+        ><span id="auto-check-status">OFF</span>
+      </div>
+      <div class="progress-indicator" id="progress-indicator"></div>
+      <div id="quiz-container">
+        <div class="question-container">
+          <div class="question-number">
+            <span>❓ Question <span id="q-number">1</span>:</span>
+            <button class="copy-btn" id="copy-question-btn" title="نسخ السؤال والاختيارات">📋 Copy</button>
+          </div>
+          <div class="question-text" id="question-text"></div>
+          <div id="options-container"></div>
+          <button id="check-answer-btn" class="check-answer-btn">
+            ✓ Check Answer
+          </button>
+          <div id="feedback-container" class="feedback-container">
+            <div id="feedback-message"></div>
+            <div id="feedback-pdf-id" class="feedback-pdf-id"></div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="button-row">
+            <button id="prev-btn" disabled>◀ Previous</button
+            ><button id="next-btn">Next ▶</button>
+          </div>
+          <button id="submit-btn">✅ Submit Quiz</button>
+        </div>
+        <div class="keyboard-hint">
+          ⌨️ Keyboard: <span>← →</span> Arrows | <span>1-4</span> Select |
+          <span>C</span> Check | <span>Enter</span> Submit
+        </div>
+      </div>
+      <div id="results" class="results">
+        <h2>🏆 Quiz Results</h2>
+        <div class="score">
+          Your Score: <span id="score-value">0</span> /
+          <span id="total-score">0</span>
+        </div>
+        <div id="incorrect-answers" class="incorrect-answers"></div>
+        <button id="restart-btn" class="restart-btn">🔄 Restart Quiz</button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        // ==================== QBank Part 1 (Questions 1-50) ====================
+        const qbank1Questions = [
+          { q: "In transmission, the channel capacity is shared by both communicating devices at all times", opts: ["simplex", "half-duplex", "full-duplex", "half-simplex"], ans: "full-duplex", pdfId: "QBank-1" },
+          { q: "is the protocol suite for the current Internet.", opts: ["TCP/IP", "NCP", "UNIX", "ACM"], ans: "TCP/IP", pdfId: "QBank-2" },
+          { q: "refers to the structure or format of the data, meaning the order in which they are presented.", opts: ["Semantics", "Syntax", "Timing", "All of the above"], ans: "Syntax", pdfId: "QBank-3" },
+          { q: "defines how a particular pattern to be interpreted, and what action is to be taken based on that interpretation.", opts: ["Semantics", "Syntax", "Timing", "None of the above"], ans: "Semantics", pdfId: "QBank-4" },
+          { q: "refers to two characteristics: when data should be sent and how fast it can be sent.", opts: ["Semantics", "Syntax", "Timing", "none of the above"], ans: "Timing", pdfId: "QBank-5" },
+          { q: "Data flow between two devices can occur in a ___ way.", opts: ["simplex", "half-duplex", "full-duplex", "all of the above"], ans: "all of the above", pdfId: "QBank-6" },
+          { q: "In a ____ connection, two and only two devices are connected by a dedicated link.", opts: ["multipoint", "point-to-point", "(a) and (b)", "none of the above"], ans: "point-to-point", pdfId: "QBank-7" },
+          { q: "In a ____ connection, three or more devices share a link.", opts: ["multipoint", "point-to-point", "(a) and (b)", "none of the above"], ans: "multipoint", pdfId: "QBank-8" },
+          { q: "_ refers to the physical or logical arrangement of a network.", opts: ["Data flow", "Mode of operation", "Topology", "None of the above"], ans: "Topology", pdfId: "QBank-9" },
+          { q: "Devices may be arranged in a ____ topology", opts: ["mesh", "ring", "bus", "all of the above"], ans: "all of the above", pdfId: "QBank-10" },
+          { q: "A ____ is a data communication system within a building, plant, or campus, or between nearby buildings.", opts: ["MAN", "LAN", "WAN", "none of the above"], ans: "LAN", pdfId: "QBank-11" },
+          { q: "A ____ is a data communication system spanning states, countries, or the whole world.", opts: ["MAN", "LAN", "WAN", "none of the above"], ans: "WAN", pdfId: "QBank-12" },
+          { q: "_ is a collection of many separate networks.", opts: ["A WAN", "An internet", "a LAN", "None of the above"], ans: "An internet", pdfId: "QBank-13" },
+          { q: "There are _ Internet service providers.", opts: ["local", "regional", "national and international", "all of the above"], ans: "all of the above", pdfId: "QBank-14" },
+          { q: "A _ is a set of rules that governs data communication.", opts: ["forum", "protocol", "standard", "none of the above"], ans: "protocol", pdfId: "QBank-15" },
+          { q: "The _ is the physical path over which a message travels.", opts: ["Protocol", "Medium", "Signal", "All the above"], ans: "Medium", pdfId: "QBank-16" },
+          { q: "The information to be communicated in a data communications system is the _", opts: ["Medium", "Protocol", "Message", "Transmission"], ans: "Message", pdfId: "QBank-17" },
+          { q: "Frequency of failure and network recovery time after a failure are measures of the _ of a network.", opts: ["Performance", "Reliability", "Security", "Feasibility"], ans: "Reliability", pdfId: "QBank-18" },
+          { q: "An unauthorized user is a network ____ issue.", opts: ["Performance", "Reliability", "Security", "All the above"], ans: "Security", pdfId: "QBank-19" },
+          { q: "Which topology requires a central controller or hub?", opts: ["Mesh", "Star", "Bus", "Ring"], ans: "Star", pdfId: "QBank-20" },
+          { q: "Which topology requires a multipoint connection?", opts: ["Mesh", "Bus", "Ring", "Star"], ans: "Bus", pdfId: "QBank-21" },
+          { q: "Communication between a computer and a keyboard involves ____ transmission.", opts: ["simplex", "half-duplex", "full-duplex", "automatic"], ans: "simplex", pdfId: "QBank-22" },
+          { q: "A television broadcast is an example of ____ transmission.", opts: ["simplex", "half-duplex", "full-duplex", "automatic"], ans: "simplex", pdfId: "QBank-23" },
+          { q: "____ connection provides a dedicated link between two devices.", opts: ["point-to-point", "multipoint", "primary", "secondary"], ans: "point-to-point", pdfId: "QBank-24" },
+          { q: "In a ____ connection, more than two devices can share a single link.", opts: ["point-to-point", "multipoint", "primary", "Secondary"], ans: "multipoint", pdfId: "QBank-25" },
+          { q: "____ provides a connection-oriented reliable service for sending messages", opts: ["TCP", "IP", "UDP", "All of the above"], ans: "TCP", pdfId: "QBank-26" },
+          { q: "____ is the first layer that interact with user", opts: ["Application layer", "Transport layer", "Network layer", "Datalink layer"], ans: "Application layer", pdfId: "QBank-27" },
+          { q: "____ define data format and provide compression/decompression", opts: ["Network layer", "Transport layer", "Presentation layer", "Datalink layer"], ans: "Presentation layer", pdfId: "QBank-28" },
+          { q: "____ Set a logical connection between different application", opts: ["Transport layer", "session layer", "Network layer", "Datalink layer"], ans: "session layer", pdfId: "QBank-29" },
+          { q: "____ is responsible for the reliable transfer of data", opts: ["Application layer", "Transport layer", "Network layer", "Datalink layer"], ans: "Transport layer", pdfId: "QBank-30" },
+          { q: "_ Specifies communication mode (simple -Half duplex - full duplex)", opts: ["session layer", "Transport layer", "Network layer", "Datalink layer"], ans: "session layer", pdfId: "QBank-31" },
+          { q: "Transmission Control Protocol (TCP) provide.", opts: ["connection-oriented", "Flow control (Buffering- windowing)", "Error Recovery", "ALL of the above"], ans: "ALL of the above", pdfId: "QBank-32" },
+          { q: "UDP stands for.", opts: ["User Datagram Protocol", "unified datagram protocol", "Transmission Control Protocol", "non of the above"], ans: "User Datagram Protocol", pdfId: "QBank-33" },
+          { q: "_ has the ability to negotiate with the upper layer to identify the addressing mode (IPv4 or IPv6)", opts: ["session layer", "Transport layer", "Network layer", "Datalink layer"], ans: "Network layer", pdfId: "QBank-34" },
+          { q: "we called the data which has been passed from the application layer to transport layer", opts: ["segment", "data", "packet", "frame"], ans: "segment", pdfId: "QBank-35" },
+          { q: "we use the word(frame) to refer to the data in __ layer.", opts: ["session layer", "Transport layer", "Network layer", "Datalink layer"], ans: "Datalink layer", pdfId: "QBank-36" },
+          { q: "we use the word(packet) to refer to the data in ....... layer", opts: ["session layer", "Transport layer", "Network layer", "Datalink layer"], ans: "Network layer", pdfId: "QBank-37" },
+          { q: "It makes an operation on the payload and gives a hash with the data sends it to the second device.", opts: ["fss", "fcs", "fsc", "fcc"], ans: "fcs", pdfId: "QBank-38" },
+          { q: "Before data can be transmitted, they must be transformed to", opts: ["periodic signals", "electromagnetic signals", "aperiodic signals", "low-frequency sine waves"], ans: "electromagnetic signals", pdfId: "QBank-39" },
+          { q: "A periodic signal completes one cycle in 0.001 s. What is the frequency?", opts: ["1 Hz", "100 Hz", "1 KHz", "1 MHz"], ans: "1 KHz", pdfId: "QBank-40" },
+          { q: "In a frequency-domain plot, the horizontal axis measures the", opts: ["peak amplitude", "frequency", "phase", "slope"], ans: "frequency", pdfId: "QBank-41" },
+          { q: "In a time-domain plot, the horizontal axis is a measure of", opts: ["signal amplitude", "frequency", "phase", "time"], ans: "time", pdfId: "QBank-42" },
+          { q: "If the bandwidth of a signal is 5 KHz and the lowest frequency is 52 KHz, what is the highest frequency?", opts: ["5 KHz", "10 KHz", "47 KHz", "57 KHz"], ans: "57 KHz", pdfId: "QBank-43" },
+          { q: "What is the bandwidth of a signal that ranges from 1 MHz to 4 MHz?", opts: ["4 MHz", "1 KHz", "3 MHz", "none of the above"], ans: "3 MHz", pdfId: "QBank-44" },
+          { q: "As frequency increases, the period", opts: ["decreases", "increases", "remains the same", "doubles"], ans: "decreases", pdfId: "QBank-45" },
+          { q: "Given two sine waves A and B, if the frequency of A is twice that of B, then the period of B is that of A.", opts: ["one-half", "twice", "the same as", "indeterminate from"], ans: "twice", pdfId: "QBank-46" },
+          { q: "A sine wave is", opts: ["periodic and continuous", "aperiodic and continuous", "periodic and discrete", "aperiodic and discrete"], ans: "periodic and continuous", pdfId: "QBank-47" },
+          { q: "If the maximum amplitude of a sine wave is 2 V, the minimum amplitude is", opts: ["2", "1", "-2", "between -2 and 2"], ans: "-2", pdfId: "QBank-48" },
+          { q: "A signal is measured at two different points. The power is P1 at the first point and P2 at the second point. The dB is 0. This means", opts: ["P2 is zero", "P2 equals P1", "P2 is much larger than P1", "P2 is much smaller than P1"], ans: "P2 equals P1", pdfId: "QBank-49" },
+          { q: "_ is a type of transmission impairment in which the signal loses strength due to the resistance of the transmission medium.", opts: ["Attenuation", "Distortion", "Noise", "Decibel"], ans: "Attenuation", pdfId: "QBank-50" }
+        ];
+
+        // ==================== QBank Part 2 (Questions 51-100) ====================
+        const qbank2Questions = [
+          { q: "_ is a type of transmission impairment in which the signal loses strength due to the different propagation speeds of each frequency that makes up the signal.", opts: ["Attenuation", "Distortion", "Noise", "Decibel"], ans: "Distortion", pdfId: "QBank-51" },
+          { q: "_ is a type of transmission impairment in which an outside source such as crosstalk corrupts a signal.", opts: ["Attenuation", "Distortion", "Noise", "Decibel"], ans: "Noise", pdfId: "QBank-52" },
+          { q: "When propagation speed is multiplied by propagation time, we get the", opts: ["throughput", "wavelength of the signal", "distortion factor", "distance a signal or bit has traveled"], ans: "distance a signal or bit has traveled", pdfId: "QBank-53" },
+          { q: "Data can be", opts: ["analog", "digital", "(analog) or (digital)", "none of the above"], ans: "(analog) or (digital)", pdfId: "QBank-54" },
+          { q: "_ data are continuous and take continuous values.", opts: ["analog", "digital", "(a) or (b)", "none of the above"], ans: "analog", pdfId: "QBank-55" },
+          { q: "_ data have discrete states and take discrete values.", opts: ["Analog", "Digital", "(a) or (b)", "None of the above"], ans: "Digital", pdfId: "QBank-56" },
+          { q: "Signals can be", opts: ["analog", "digital", "either (analog) or (digital)", "neither (a) nor (b)"], ans: "either (analog) or (digital)", pdfId: "QBank-57" },
+          { q: "_ signals can have an infinite number of values in a range.", opts: ["Analog", "Digital", "(a) or (b)", "None of the above"], ans: "Analog", pdfId: "QBank-58" },
+          { q: "_ signals can have only a limited number of values.", opts: ["Analog", "Digital", "(a) or (b)", "None of the above"], ans: "Digital", pdfId: "QBank-59" },
+          { q: "Frequency and period are", opts: ["inverse of each other", "proportional to each other", "the same", "none of the above"], ans: "inverse of each other", pdfId: "QBank-60" },
+          { q: "_ is the rate of change with respect to time.", opts: ["Amplitude", "Time", "Frequency", "Voltage"], ans: "Frequency", pdfId: "QBank-61" },
+          { q: "_ describes the position of the waveform relative to time 0.", opts: ["Frequency", "Phase", "Amplitude", "Voltage"], ans: "Phase", pdfId: "QBank-62" },
+          { q: "A sine wave in the domain can be represented by one single spike in the domain.", opts: ["time; frequency", "frequency; time", "time; phase", "phase; time"], ans: "time; frequency", pdfId: "QBank-63" },
+          { q: "A sine wave is not useful in data communications; we need to send a signal.", opts: ["composite; single-frequency", "single-frequency; composite", "single-frequency; double-frequency", "none of the above"], ans: "single-frequency; composite", pdfId: "QBank-64" },
+          { q: "The _ of a composite signal is the difference between the highest and the lowest frequencies contained in that signal", opts: ["frequency", "period", "bandwidth", "amplitude"], ans: "bandwidth", pdfId: "QBank-65" },
+          { q: "A(n) _ signal is a composite analog signal with an infinite bandwidth.", opts: ["digital", "analog", "either (a) or (b)", "neither (a) nor (b)"], ans: "digital", pdfId: "QBank-66" },
+          { q: "Baseband transmission of a digital signal is possible only if we have a channel", opts: ["low-pass", "bandpass", "low rate", "high rate"], ans: "low-pass", pdfId: "QBank-67" },
+          { q: "If the available channel is a channel, we cannot send a digital signal directly to the channel", opts: ["low-pass", "bandpass", "low rate", "high rate"], ans: "bandpass", pdfId: "QBank-68" },
+          { q: "The black and white TV is an example of", opts: ["non periodic composite signal", "periodic composite signal", "periodic simple signal", "non periodic simple signal"], ans: "non periodic composite signal", pdfId: "QBank-69" },
+          { q: "__ can impair a signal.", opts: ["Noise", "Attenuation", "Distortion", "All of the above"], ans: "All of the above", pdfId: "QBank-70" },
+          { q: "The ___ product defines the number of bits that can fill the link.", opts: ["delay-amplitude", "frequency-amplitude", "bandwidth-period", "bandwidth-delay"], ans: "bandwidth-delay", pdfId: "QBank-71" },
+          { q: "For a ___ channel, we need to use the Shannon capacity to find the maximum bit rate.", opts: ["noiseless", "noisy", "low-pass", "bandpass"], ans: "noisy", pdfId: "QBank-72" },
+          { q: "A network that needs human beings to manually route signals is called....", opts: ["Fiber Optic Network", "Bus Network", "T- switched network", "Ring network"], ans: "T- switched network", pdfId: "QBank-73" },
+          { q: "FDDI used which type of physical topology?", opts: ["Bus", "Ring", "Star", "Tree"], ans: "Ring", pdfId: "QBank-74" },
+          { q: "FTP stands for", opts: ["File transfer protocol", "File transmission protocol", "Form transfer protocol", "Form transmission protocol"], ans: "File transfer protocol", pdfId: "QBank-75" },
+          { q: "Ethernet system uses which of the following technology.", opts: ["Bus", "Ring", "Star", "Tree"], ans: "Bus", pdfId: "QBank-76" },
+          { q: "Which of the following are the network services?", opts: ["File service", "Print service", "Database service", "All of the above"], ans: "All of the above", pdfId: "QBank-77" },
+          { q: "If all devices are connected to a central hub, then topology is called", opts: ["Bus Topology", "Ring Topology", "Star Topology", "Tree Topology"], ans: "Star Topology", pdfId: "QBank-78" },
+          { q: "FDDI stands for", opts: ["Fiber Distributed Data Interface", "Fiber Data Distributed Interface", "Fiber Dual Distributed Interface", "Fiber Distributed Data Interface"], ans: "Fiber Distributed Data Interface", pdfId: "QBank-79" },
+          { q: "Which of the following is an application layer service?", opts: ["Network virtual terminal", "File transfer, access and management", "Mail service", "All of the above"], ans: "All of the above", pdfId: "QBank-80" },
+          { q: "The...... layer change bits onto electromagnetic signals.", opts: ["Physical", "Transport", "Data Link", "Presentation"], ans: "Physical", pdfId: "QBank-81" },
+          { q: "In mesh topology, relationship between one device and another is......", opts: ["Primary to peer", "Peer to primary", "Primary to secondary", "Peer to Peer"], ans: "Peer to Peer", pdfId: "QBank-82" },
+          { q: "The performance of data communications network depends on", opts: ["Number of users", "The hardware and software", "The transmission", "All of the above"], ans: "All of the above", pdfId: "QBank-83" },
+          { q: "Find out the OSI layer, which performs token management.", opts: ["Network Layer", "Transport Layer", "Session Layer", "Presentation Layer"], ans: "Session Layer", pdfId: "QBank-84" },
+          { q: "The name of the protocol which provides virtual terminal in TCP/IP model is.", opts: ["Telnet", "SMTP", "HTTP"], ans: "Telnet", pdfId: "QBank-85" },
+          { q: "The layer one of the OSI model is", opts: ["Physical layer", "Link layer", "Router layer", "Broadcast layer"], ans: "Physical layer", pdfId: "QBank-86" },
+          { q: "What is the name of the network topology in which there are bi-directional links between each possible node?", opts: ["Ring", "Star", "Tree", "Mesh"], ans: "Mesh", pdfId: "QBank-87" },
+          { q: "What is the commonly used unit for measuring the speed of data transmission?", opts: ["Bytes per second", "Baud", "Bits per second", "Both B and C"], ans: "Baud", pdfId: "QBank-88" },
+          { q: "Which of the communication modes support two way traffic but in only once direction of a time?", opts: ["Simplex", "Half-duplex", "Three - quarter's duplex", "Full duplex"], ans: "Half-duplex", pdfId: "QBank-89" },
+          { q: "The loss in signal power as light travels down the fiber is called", opts: ["Attenuation", "Propagation", "Scattering", "Interruption"], ans: "Attenuation", pdfId: "QBank-90" },
+          { q: "Which of the following TCP/IP protocols is used for transferring files form one machine to another.", opts: ["FTP", "SNMP", "SMTP", "RPC"], ans: "FTP", pdfId: "QBank-91" },
+          { q: "For n devices in a network, what is the number of cable links required for a mesh topology?", opts: ["n(n-1)/2", "n", "n-1", "one backbone and n drop lines"], ans: "n(n-1)/2", pdfId: "QBank-92" },
+          { q: "For n devices in a network, what is the number of cable links required for a Ring topology?", opts: ["n(n-1)/2", "n", "n-1", "one backbone and n drop lines"], ans: "n-1", pdfId: "QBank-93" },
+          { q: "For n devices in a network, what is the number of cable links required for a star topology?", opts: ["n(n-1)/2", "n", "n-1", "one backbone and n drop lines"], ans: "n", pdfId: "QBank-94" },
+          { q: "For n devices in a network, what is the number of cable links required for a Bus topology?", opts: ["n(n-1)/2", "n", "n-1", "one backbone and n drop lines"], ans: "one backbone and n drop lines", pdfId: "QBank-95" },
+          { q: "Mesh advantage:", opts: ["secure", "easy installation", "robust", "easy fault isolation"], ans: "secure", pdfId: "QBank-96" },
+          { q: "star advantage:", opts: ["secure", "easy installation", "robust", "easy fault isolation"], ans: "robust", pdfId: "QBank-97" },
+          { q: "Ring advantage:", opts: ["secure", "easy installation", "robust", "easy fault isolation"], ans: "easy fault isolation", pdfId: "QBank-98" },
+          { q: "Bus advantage:", opts: ["secure", "easy installation", "robust", "easy fault isolation"], ans: "easy installation", pdfId: "QBank-99" },
+          { q: "What are some of the factors that determine whether a communication system is a LAN or WAN?", opts: ["size and distances", "structure", "ownership", "All of the above"], ans: "All of the above", pdfId: "QBank-100" }
+        ];
+
+        // ==================== DC BANK2 (30 Questions) ====================
+        const dcbankQuestions = [
+          { q: "What are the three factors affecting data rate?", opts: ["Bandwidth, signal levels, and channel quality", "Bandwidth only", "Signal strength only", "Distance only"], ans: "Bandwidth, signal levels, and channel quality", pdfId: "DC2-1" },
+          { q: "Which theorem gives the upper bound for a noiseless channel?", opts: ["Shannon theorem", "Nyquist theorem", "PCM theorem", "Fourier theorem"], ans: "Nyquist theorem", pdfId: "DC2-2" },
+          { q: "Shannon theorem is used for:", opts: ["Noiseless channels", "Analog transmission only", "Channels with noise", "Optical fiber only"], ans: "Channels with noise", pdfId: "DC2-3" },
+          { q: "Bandwidth in bits per second refers to:", opts: ["Frequency range", "Transmission speed", "Signal amplitude", "Noise level"], ans: "Transmission speed", pdfId: "DC2-4" },
+          { q: "Throughput means:", opts: ["Channel noise", "Bits pushed through the network", "Frequency range", "Cable length"], ans: "Bits pushed through the network", pdfId: "DC2-5" },
+          { q: "Propagation delay depends on:", opts: ["Message size", "Bandwidth", "Distance and propagation speed", "Signal levels"], ans: "Distance and propagation speed", pdfId: "DC2-6" },
+          { q: "Transmission delay is calculated as:", opts: ["Distance / speed", "Message size / bandwidth", "Bandwidth / distance", "Noise / bandwidth"], ans: "Message size / bandwidth", pdfId: "DC2-7" },
+          { q: "Latency includes:", opts: ["Propagation delay only", "Transmission delay only", "Queueing and processing time only", "All delays combined"], ans: "All delays combined", pdfId: "DC2-8" },
+          { q: "The bandwidth-delay product defines:", opts: ["Noise ratio", "Number of bits filling the link", "Cable resistance", "Signal frequency"], ans: "Number of bits filling the link", pdfId: "DC2-9" },
+          { q: "Line coding converts:", opts: ["Digital data to digital signals", "Analog to analog", "Digital to analog", "Analog to digital"], ans: "Digital data to digital signals", pdfId: "DC2-10" },
+          { q: "In NRZ-L, the value of the bit is determined by:", opts: ["Transition", "Voltage level", "Frequency", "Clock speed"], ans: "Voltage level", pdfId: "DC2-11" },
+          { q: "Manchester encoding uses transition at:", opts: ["Start of bit", "End of bit", "Middle of bit", "No transition"], ans: "Middle of bit", pdfId: "DC2-12" },
+          { q: "Manchester encoding minimum bandwidth is:", opts: ["Equal to NRZ", "Half of NRZ", "Twice NRZ", "Four times NRZ"], ans: "Twice NRZ", pdfId: "DC2-13" },
+          { q: "Bipolar encoding uses how many levels?", opts: ["2", "3", "4", "5"], ans: "3", pdfId: "DC2-14" },
+          { q: "4B/5B coding replaces:", opts: ["4-bit groups with 5-bit groups", "5-bit groups with 4-bit groups", "8-bit groups with 10-bit groups", "2-bit groups with 1-bit groups"], ans: "4-bit groups with 5-bit groups", pdfId: "DC2-15" },
+          { q: "B8ZS scrambling substitutes:", opts: ["Four zeros", "Eight zeros", "Two zeros", "Six zeros"], ans: "Eight zeros", pdfId: "DC2-16" },
+          { q: "HDB3 substitutes:", opts: ["Four consecutive zeros", "Eight consecutive zeros", "Two ones", "Three zeros"], ans: "Four consecutive zeros", pdfId: "DC2-17" },
+          { q: "PCM stands for:", opts: ["Pulse Code Modulation", "Pulse Channel Method", "Phase Code Modulation", "Parallel Code Method"], ans: "Pulse Code Modulation", pdfId: "DC2-18" },
+          { q: "According to Nyquist sampling theorem, sampling rate must be at least:", opts: ["Equal to highest frequency", "Twice highest frequency", "Half highest frequency", "Four times highest frequency"], ans: "Twice highest frequency", pdfId: "DC2-19" },
+          { q: "Telephone companies usually sample voice at:", opts: ["2000 samples/sec", "4000 samples/sec", "8000 samples/sec", "16000 samples/sec"], ans: "8000 samples/sec", pdfId: "DC2-20" },
+          { q: "Quantization noise decreases when:", opts: ["Bandwidth decreases", "Number of levels increases", "Sampling rate decreases", "Distance increases"], ans: "Number of levels increases", pdfId: "DC2-21" },
+          { q: "Human voice frequency range is approximately:", opts: ["0-1000 Hz", "0-2000 Hz", "0-4000 Hz", "0-8000 Hz"], ans: "0-4000 Hz", pdfId: "DC2-22" },
+          { q: "Delta modulation is a type of:", opts: ["Analog-to-digital conversion", "Digital-to-analog conversion", "Line coding", "Scrambling"], ans: "Analog-to-digital conversion", pdfId: "DC2-23" },
+          { q: "Parallel transmission sends:", opts: ["One bit at a time", "Multiple bits simultaneously", "Analog signals only", "No bits"], ans: "Multiple bits simultaneously", pdfId: "DC2-24" },
+          { q: "Serial transmission sends:", opts: ["Multiple bits simultaneously", "One bit per clock tick", "Analog data only", "No synchronization"], ans: "One bit per clock tick", pdfId: "DC2-25" },
+          { q: "Asynchronous transmission uses:", opts: ["No start/stop bits", "Only stop bits", "Start and stop bits", "Clock cable only"], ans: "Start and stop bits", pdfId: "DC2-26" },
+          { q: "Synchronous transmission sends bits:", opts: ["With gaps", "Without start/stop bits", "Only in bytes", "With large delay"], ans: "Without start/stop bits", pdfId: "DC2-27" },
+          { q: "Nyquist formula for noiseless channel is:", opts: ["C=B log2(1+SNR)", "C=2Blog2L", "C=B/SNR", "C=SNR/B"], ans: "C=2Blog2L", pdfId: "DC2-28" },
+          { q: "Shannon capacity formula is:", opts: ["C=2Blog2L", "C=B/SNR", "C=B log2(1+SNR)", "C=SNR log2B"], ans: "C=B log2(1+SNR)", pdfId: "DC2-29" },
+          { q: "Increasing signal levels increases:", opts: ["Reliability", "Probability of error", "Bandwidth efficiency only", "Noise immunity"], ans: "Probability of error", pdfId: "DC2-30" }
+        ];
+
+        const qsexamQuestions = [
+
+  { q: "In the original ARPANET, ___ were directly connected together", opts: ["IMPs", "Host computers", "Networks", "Routers"], ans: "IMPs", pdfId: "DC2-2" },
+  { q: "This was the first network.", opts: ["CSNET", "NSFNET", "ANSNET", "ARPANET"], ans: "ARPANET", pdfId: "DC2-3" },
+  { q: "Which organization has authority over interstate and international commerce in the communications field?", opts: ["ITU-T", "IEEE", "FCC", "ISOC"], ans: "FCC", pdfId: "DC2-4" },
+  { q: "___ are special-interest groups that quickly test, evaluate, and standardize new technologies.", opts: ["Forums", "Regulatory agencies", "Standards organizations", "All of the above"], ans: "Forums", pdfId: "DC2-5" },
+  { q: "The ___ model shows how the network functions of a computer ought to be organized.", opts: ["CCITT", "OSI", "ISO", "ANSI"], ans: "OSI", pdfId: "DC2-4" },
+  { q: "The physical layer is concerned with the movement of ___ over the physical medium.", opts: ["Programs", "Dialogs", "Protocols", "Bits"], ans: "Bits", pdfId: "DC2-5" },
+  { q: "The OSI model consists of ___ layers.", opts: ["Three", "Five", "Seven", "Eight"], ans: "Seven", pdfId: "DC2-6" },
+  { q: "In the OSI model, as a data packet moves from the lower to the upper layers, headers are ___", opts: ["Added", "Removed", "Rearranged", "Modified"], ans: "Removed", pdfId: "DC2-7" },
+  { q: "In the OSI model, when data is transmitted from device A to device B, the header from A's layer 5 is read by B's layer ___", opts: ["Physical", "Transport", "Session", "Presentation"], ans: "Session", pdfId: "DC2-8" },
+  { q: "In the OSI model, what is the main function of the transport layer?", opts: ["Node-to-node delivery", "Process-to-process message delivery", "Synchronization", "Updating and maintenance of routing tables"], ans: "Process-to-process message delivery", pdfId: "DC2-9" },
+  { q: "When a host on network A sends a message to a host on network B, which address does the router look at?", opts: ["Port", "Logical", "Physical", "None of the above"], ans: "Logical", pdfId: "DC2-11" },
+  { q: "To deliver a message to the correct application program running on a host, the ___ address must be consulted.", opts: ["Port", "IP", "Physical", "None of the above"], ans: "Port", pdfId: "DC2-12" },
+  { q: "The ___ mode provides synchronization for the entire stream of bits must. In other words, it guarantees that the data arrive at a fixed rate.", opts: ["Synchronous", "Asynchronous", "Isochronous", "None of the above"], ans: "Isochronous", pdfId: "DC2-22" },
+  { q: "A ___ digital signal includes timing information in the data being transmitted.", opts: ["Self-synchronizing", "Self-modulated", "Self-transmitted", "None of the above"], ans: "Self-synchronizing", pdfId: "DC2-23" },
+  { q: "In decoding a digital signal, the receiver calculates a running average of the received signal power, called the ___", opts: ["Baseline", "Base", "Line", "None of the above"], ans: "Baseline", pdfId: "DC2-23" },
+  { q: "The ___ rate defines the number of data elements sent in 1s; the ___ rate is the number of signal elements sent in 1s.", opts: ["Data; signal", "Signal; data", "Baud; bit", "None of the above"], ans: "Data; signal", pdfId: "DC2-24" },
+  { q: "In a ___ scheme, all the signal levels are on one side of the time axis, either above or below.", opts: ["Polar", "Bipolar", "Unipolar", "All of the above"], ans: "Unipolar", pdfId: "DC2-27" },
+  { q: "In ___ schemes, the voltages are on both sides of the time axis. For example, the voltage level for 0 can be positive and the voltage level for 1 can be negative.", opts: ["Polar", "Bipolar", "Unipolar", "All of the above"], ans: "Polar", pdfId: "DC2-28" },
+  { q: "In ___ the level of the voltage determines the value of the bit.", opts: ["NRZ-I", "NRZ-L", "Both (a) and (b)", "Neither (a) nor (b)"], ans: "NRZ-L", pdfId: "DC2-29" },
+  { q: "In ___ the change or lack of change in the level of the voltage determines the value of the bit.", opts: ["NRZ-I", "NRZ-L", "Both (a) and (b)", "Neither (a) nor (b)"], ans: "NRZ-I", pdfId: "DC2-30" },
+  { q: "Which of the following is not a digital-to-analog conversion?", opts: ["ASK", "PSK", "FSK", "AM"], ans: "AM", pdfId: "DC2-31" },
+  { q: "In ___ the amplitude of the carrier signal is varied to create signal elements. Both frequency and phase remain constant.", opts: ["ASK", "PSK", "FSK", "QAM"], ans: "ASK", pdfId: "DC2-32" },
+  { q: "___ can be applied when the bandwidth of a link (in hertz) is greater than the combined bandwidths of the signals to be transmitted.", opts: ["TDM", "FDM", "Both (a) or (b)", "Neither (a) or (b)"], ans: "FDM", pdfId: "DC2-33" },
+  { q: "FDM is an ___ technique.", opts: ["Analog", "Digital", "Either (a) or (b)", "None of the above"], ans: "Analog", pdfId: "DC2-34" },
+  { q: "When the angle of incidence is ___ the critical angle, the light beam bends along the interface.", opts: ["More than", "Less than", "Equal to", "None of the above"], ans: "Equal to", pdfId: "DC2-35" },
+  { q: "Signals with a frequency below 2 MHz use ___ propagation.", opts: ["Ground", "Sky", "Line-of-sight", "None of the above"], ans: "Ground", pdfId: "DC2-36" },
+  { q: "A ___ network is a cross between a circuit-switched network and a datagram network. It has some characteristics of both.", opts: ["Virtual-circuit", "Packet-switched", "Frame-switched", "None of the above"], ans: "Virtual-circuit", pdfId: "DC2-37" },
+  { q: "We can say that a packet switch has ___ types of components.", opts: ["Two", "Three", "Four", "None of the above"], ans: "Four", pdfId: "DC2-38" },
+  { q: "In an HFC network, the downstream data are modulated using the ___ modulation technique.", opts: ["PSK", "QAM", "PCM", "ASK"], ans: "QAM", pdfId: "DC2-39" },
+  { q: "In an HFC network, the upstream data are modulated using the ___ modulation technique.", opts: ["QAM", "QPSK", "PCM", "ASK"], ans: "QPSK", pdfId: "DC2-40" },
+  { q: "In ___ encoding, we use three levels: positive, zero, and negative.", opts: ["Unipolar", "Bipolar", "Polar", "None of the above"], ans: "Bipolar", pdfId: "DC2-28b" },
+  { q: "The ___ scheme uses data patterns of size 2 and encodes the 2-bit patterns as one signal element belonging to a four-level signal.", opts: ["4B5B", "2B1Q", "MLT-3", "None of the above"], ans: "2B1Q", pdfId: "DC2-29b" },
+  { q: "Unipolar, bipolar, and polar encoding are types of ___ encoding.", opts: ["Line", "Block", "NRZ", "Manchester"], ans: "Line", pdfId: "DC2-30b" },
+  { q: "PCM is an example of ___ conversion.", opts: ["Digital-to-digital", "Digital-to-analog", "Analog-to-analog", "Analog-to-digital"], ans: "Analog-to-digital", pdfId: "DC2-31b" },
+  { q: "___ is the process of converting digital data to a digital signal.", opts: ["Block coding", "Line coding", "Scrambling", "None of the above"], ans: "Line coding", pdfId: "DC2-32b" },
+  { q: "The most common technique to change an analog signal to digital data is called ___", opts: ["PAL", "PCM", "Sampling", "None of the above"], ans: "PCM", pdfId: "DC2-33b" },
+  { q: "The first step in PCM is ___", opts: ["Quantization", "Modulation", "Sampling", "None of the above"], ans: "Sampling", pdfId: "DC2-34b" },
+  { q: "In ___, the frequency of the carrier signal is varied to represent data. Both peak amplitude and phase remain constant.", opts: ["ASK", "PSK", "FSK", "QAM"], ans: "FSK", pdfId: "DC2-37b" },
+  { q: "___ uses two carriers, one in-phase and the other quadrature.", opts: ["ASK", "PSK", "FSK", "QAM"], ans: "QAM", pdfId: "DC2-38b" },
+  { q: "Analog-to-analog conversion is needed if the available bandwidth is ___", opts: ["Low-pass", "Band-pass", "Either (a) or (b)", "Neither (a) nor (b)"], ans: "Band-pass", pdfId: "DC2-39b" },
+  { q: "Which of the following is not an analog-to-analog conversion?", opts: ["AM", "PM", "FM", "QAM"], ans: "QAM", pdfId: "DC2-40b" },
+  { q: "ASK, PSK, FSK, and QAM are examples of ___ conversion.", opts: ["Digital-to-digital", "Digital-to-analog", "Analog-to-analog", "Analog-to-digital"], ans: "Digital-to-analog", pdfId: "DC2-24b" },
+  { q: "AM and FM are examples of ___ conversion.", opts: ["Digital-to-digital", "Digital-to-analog", "Analog-to-analog", "Analog-to-digital"], ans: "Analog-to-analog", pdfId: "DC2-25" },
+  { q: "In QAM, both ___ of a carrier frequency are varied.", opts: ["Frequency and amplitude", "Phase and frequency", "Amplitude and phase", "None of the above"], ans: "Amplitude and phase", pdfId: "DC2-26" },
+  { q: "In a multiplexed system, ___ lines share the bandwidth of ___ link.", opts: ["1; n", "1; 1", "n; 1", "n; n"], ans: "n; 1", pdfId: "DC2-27b" },
+  { q: "The word ___ refers to the portion of a ___ that carries a transmission.", opts: ["Channel; link", "Link; channel", "Line; channel", "Line; link"], ans: "Channel; link", pdfId: "DC2-28c" }
+
+        ];
+
+        // Combine all for "All Chapters" mode
+        const allQuestionsCombined = [...qbank1Questions, ...qbank2Questions, ...dcbankQuestions];
+
+        const questionModels = {
+          qbank1: qbank1Questions,
+          qbank2: qbank2Questions,
+          dcbank: dcbankQuestions,
+          qsexam: qsexamQuestions,
+          all: allQuestionsCombined
+        };
+
+        function shuffleQuestions(arr) {
+          const shuffled = [...arr];
+          for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+          }
+          return shuffled.map((q) => {
+            const opts = [...q.opts];
+            const correctAnswerText = q.ans;
+            const idxMap = [...Array(opts.length).keys()];
+            for (let i = idxMap.length - 1; i > 0; i--) {
+              const r = Math.floor(Math.random() * (i + 1));
+              [idxMap[i], idxMap[r]] = [idxMap[r], idxMap[i]];
+            }
+            const newOpts = idxMap.map((i) => opts[i]);
+            const newCorrect = newOpts.indexOf(correctAnswerText);
+            return {
+              question: q.q,
+              options: newOpts,
+              correctAnswer: newCorrect,
+              correctAnswerText: correctAnswerText,
+              pdfId: q.pdfId,
+              isCode: false,
+              codeContent: null,
+            };
+          });
+        }
+
+        let currentModel = "all",
+          shuffledQuestions = [],
+          userAnswers = [],
+          questionChecked = [],
+          questionResults = [],
+          currentIndex = 0,
+          autoCheck = false;
+
+        const totalSpan = document.getElementById("total-questions"),
+          currentSpan = document.getElementById("current-question"),
+          qNumberSpan = document.getElementById("q-number"),
+          questionTextDiv = document.getElementById("question-text"),
+          optionsContainer = document.getElementById("options-container"),
+          checkBtn = document.getElementById("check-answer-btn"),
+          feedbackDiv = document.getElementById("feedback-container"),
+          feedbackMessage = document.getElementById("feedback-message"),
+          feedbackPdfId = document.getElementById("feedback-pdf-id"),
+          prevBtn = document.getElementById("prev-btn"),
+          nextBtn = document.getElementById("next-btn"),
+          submitBtn = document.getElementById("submit-btn"),
+          restartBtn = document.getElementById("restart-btn"),
+          quizContainer = document.getElementById("quiz-container"),
+          resultsDiv = document.getElementById("results"),
+          scoreSpan = document.getElementById("score-value"),
+          totalScoreSpan = document.getElementById("total-score"),
+          incorrectContainer = document.getElementById("incorrect-answers"),
+          progressDiv = document.getElementById("progress-indicator"),
+          autoToggle = document.getElementById("auto-check-toggle"),
+          autoStatus = document.getElementById("auto-check-status"),
+          questionContainerDiv = document.querySelector(".question-container"),
+          copyBtn = document.getElementById("copy-question-btn");
+
+        function escapeHtml(str) {
+          if (!str) return "";
+          return str.replace(/[&<>]/g, function (m) {
+            if (m === "&") return "&amp;";
+            if (m === "<") return "&lt;";
+            if (m === ">") return "&gt;";
+            return m;
+          });
+        }
+
+        function updateProgressDots() {
+          const dots = progressDiv.children;
+          for (let i = 0; i < dots.length; i++) {
+            dots[i].classList.remove("current", "answered", "checked", "correct-answer", "wrong-answer");
+            if (i === currentIndex) dots[i].classList.add("current");
+            if (userAnswers[i] !== null) dots[i].classList.add("answered");
+            if (questionChecked[i]) {
+              dots[i].classList.add("checked");
+              if (questionResults[i] === true) dots[i].classList.add("correct-answer");
+              else if (questionResults[i] === false) dots[i].classList.add("wrong-answer");
+            }
+          }
+        }
+
+        function createProgress() {
+          progressDiv.innerHTML = "";
+          for (let i = 0; i < shuffledQuestions.length; i++) {
+            const dot = document.createElement("div");
+            dot.className = "progress-dot";
+            dot.addEventListener("click", () => {
+              currentIndex = i;
+              showQuestion();
+            });
+            progressDiv.appendChild(dot);
+          }
+          updateProgressDots();
+        }
+
+        function showQuestion() {
+          const q = shuffledQuestions[currentIndex];
+          qNumberSpan.textContent = currentIndex + 1;
+          currentSpan.textContent = currentIndex + 1;
+          questionTextDiv.innerHTML = escapeHtml(q.question);
+
+          questionContainerDiv.classList.remove("correct", "incorrect");
+          if (questionChecked[currentIndex]) {
+            if (questionResults[currentIndex] === true) questionContainerDiv.classList.add("correct");
+            else if (questionResults[currentIndex] === false) questionContainerDiv.classList.add("incorrect");
+          }
+
+          optionsContainer.innerHTML = "";
+          q.options.forEach((opt, idx) => {
+            const optDiv = document.createElement("div");
+            optDiv.className = "option";
+            if (userAnswers[currentIndex] === idx) optDiv.classList.add("selected");
+            if (questionChecked[currentIndex]) {
+              if (idx === q.correctAnswer) optDiv.classList.add("correct");
+              if (userAnswers[currentIndex] === idx && userAnswers[currentIndex] !== q.correctAnswer)
+                optDiv.classList.add("incorrect");
+            }
+            optDiv.innerHTML = `<div class="option-number">${idx + 1}</div><div class="option-text">${escapeHtml(opt)}</div>`;
+            if (!questionChecked[currentIndex])
+              optDiv.addEventListener("click", () => selectOption(idx));
+            optionsContainer.appendChild(optDiv);
+          });
+
+          checkBtn.disabled = userAnswers[currentIndex] === null;
+          checkBtn.textContent = questionChecked[currentIndex] ? "✓ Already Checked" : "✓ Check Answer";
+
+          if (questionChecked[currentIndex]) {
+            feedbackDiv.style.display = "block";
+            const isCor = questionResults[currentIndex];
+            feedbackDiv.className = `feedback-container ${isCor ? "feedback-correct" : "feedback-incorrect"}`;
+            if (isCor) {
+              feedbackMessage.innerHTML = "✅ Correct! Well done.";
+            } else {
+              feedbackMessage.innerHTML = `❌ Incorrect. The correct answer is: ${escapeHtml(q.options[q.correctAnswer])}`;
+            }
+            feedbackPdfId.innerHTML = `📄 Source: ${q.pdfId}`;
+          } else {
+            feedbackDiv.style.display = "none";
+          }
+
+          prevBtn.disabled = currentIndex === 0;
+          nextBtn.disabled = currentIndex === shuffledQuestions.length - 1;
+
+          copyBtn.classList.remove("copied");
+          copyBtn.innerHTML = "📋 Copy";
+          updateProgressDots();
+        }
+
+        function selectOption(idx) {
+          if (questionChecked[currentIndex]) return;
+          userAnswers[currentIndex] = idx;
+          showQuestion();
+          if (autoCheck) checkAnswer();
+        }
+
+        function checkAnswer() {
+          if (userAnswers[currentIndex] === null) return;
+          const q = shuffledQuestions[currentIndex];
+          const isCorrect = userAnswers[currentIndex] === q.correctAnswer;
+          questionChecked[currentIndex] = true;
+          questionResults[currentIndex] = isCorrect;
+          showQuestion();
+          updateProgressDots();
+        }
+
+        function copyCurrentQuestion() {
+          const q = shuffledQuestions[currentIndex];
+          const qNum = currentIndex + 1;
+          let copyText = `Question ${qNum} (${q.pdfId}):\n${q.question}\n\nOptions:\n`;
+          q.options.forEach((opt, idx) => {
+            copyText += `${idx + 1}. ${opt}\n`;
+          });
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(copyText).then(() => showCopySuccess()).catch(() => fallbackCopy(copyText));
+          } else {
+            fallbackCopy(copyText);
+          }
+        }
+
+        function fallbackCopy(text) {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.left = "-9999px";
+          textarea.style.top = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          try {
+            document.execCommand("copy");
+            showCopySuccess();
+          } catch (err) {
+            alert("Unable to copy. Please try again.");
+          }
+          document.body.removeChild(textarea);
+        }
+
+        function showCopySuccess() {
+          copyBtn.classList.add("copied");
+          copyBtn.innerHTML = "✅ Copied!";
+          setTimeout(() => {
+            copyBtn.classList.remove("copied");
+            copyBtn.innerHTML = "📋 Copy";
+          }, 2000);
+        }
+
+        function submitQuiz() {
+          let score = 0;
+          const incorrectList = [];
+          shuffledQuestions.forEach((q, idx) => {
+            const isCor = userAnswers[idx] === q.correctAnswer;
+            if (isCor) score++;
+            else {
+              incorrectList.push({
+                question: q.question,
+                pdfId: q.pdfId,
+                userAnswer: userAnswers[idx] !== null ? q.options[userAnswers[idx]] : "Not answered",
+                correctAnswer: q.options[q.correctAnswer],
+              });
+            }
+          });
+          scoreSpan.textContent = score;
+          totalScoreSpan.textContent = shuffledQuestions.length;
+          incorrectContainer.innerHTML = "";
+          if (incorrectList.length > 0) {
+            incorrectList.forEach((item) => {
+              const div = document.createElement("div");
+              div.className = "incorrect-item";
+              div.innerHTML = `<div class="question-review">📌 Source: ${item.pdfId}: ${escapeHtml(item.question)}</div><div class="your-answer">❌ Your answer: ${escapeHtml(item.userAnswer)}</div><div class="correct-answer">✅ Correct answer: ${escapeHtml(item.correctAnswer)}</div>`;
+              incorrectContainer.appendChild(div);
+            });
+          } else {
+            incorrectContainer.innerHTML = '<p style="text-align:center;color:var(--success);font-weight:600;">🎉 Perfect! You answered all questions correctly.</p>';
+          }
+          quizContainer.style.display = "none";
+          resultsDiv.style.display = "block";
+        }
+
+        function restart(modelId) {
+          currentModel = modelId;
+          const sourceQuestions = questionModels[currentModel];
+          shuffledQuestions = shuffleQuestions(sourceQuestions);
+          userAnswers = new Array(shuffledQuestions.length).fill(null);
+          questionChecked = new Array(shuffledQuestions.length).fill(false);
+          questionResults = new Array(shuffledQuestions.length).fill(null);
+          currentIndex = 0;
+          totalSpan.textContent = shuffledQuestions.length;
+          currentSpan.textContent = "1";
+          createProgress();
+          showQuestion();
+          quizContainer.style.display = "block";
+          resultsDiv.style.display = "none";
+          document.querySelectorAll(".model-btn").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.model === currentModel);
+          });
+        }
+
+        prevBtn.addEventListener("click", () => { if (currentIndex > 0) { currentIndex--; showQuestion(); } });
+        nextBtn.addEventListener("click", () => { if (currentIndex < shuffledQuestions.length - 1) { currentIndex++; showQuestion(); } });
+        submitBtn.addEventListener("click", submitQuiz);
+        restartBtn.addEventListener("click", () => restart(currentModel));
+        checkBtn.addEventListener("click", checkAnswer);
+        copyBtn.addEventListener("click", copyCurrentQuestion);
+        autoToggle.addEventListener("change", () => {
+          autoCheck = autoToggle.checked;
+          autoStatus.textContent = autoCheck ? "ON" : "OFF";
+          if (autoCheck && userAnswers[currentIndex] !== null && !questionChecked[currentIndex]) checkAnswer();
+        });
+        document.querySelectorAll(".model-btn").forEach((btn) => {
+          btn.addEventListener("click", () => restart(btn.dataset.model));
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" && currentIndex < shuffledQuestions.length - 1) { currentIndex++; showQuestion(); }
+          if (e.key === "ArrowLeft" && currentIndex > 0) { currentIndex--; showQuestion(); }
+          if (e.key >= "1" && e.key <= "4") { const idx = parseInt(e.key) - 1; if (optionsContainer.children[idx]) selectOption(idx); }
+          if ((e.key === "c" || e.key === "C" || e.key === "ؤ") && !checkBtn.disabled) checkAnswer();
+          if (e.key === "Enter") submitQuiz();
+        });
+
+        function handleSwipe(element, callback) {
+          let startX, startY;
+          const minSwipeDistance = 50, maxVerticalDistance = 100;
+          element.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+          element.addEventListener("touchend", (e) => {
+            if (!startX || !startY) return;
+            const endX = e.changedTouches[0].clientX;
+            const endY = e.changedTouches[0].clientY;
+            const diffX = Math.abs(endX - startX), diffY = Math.abs(endY - startY);
+            if (diffX > minSwipeDistance && diffY < maxVerticalDistance) {
+              if (endX < startX) callback("left");
+              else callback("right");
+            }
+            startX = null; startY = null;
+          }, { passive: true });
+        }
+        handleSwipe(questionContainerDiv, (direction) => {
+          if (direction === "left" && currentIndex < shuffledQuestions.length - 1) { currentIndex++; showQuestion(); }
+          else if (direction === "right" && currentIndex > 0) { currentIndex--; showQuestion(); }
+        });
+
+        restart("qbank1");
+      })();
+    </script>
+  </body>
+</html>
